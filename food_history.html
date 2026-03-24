@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial de Comida - UPA Fitness</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .container-box { max-width: 800px; margin-top: 50px; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); background-color: white; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="dashboard.html">← Volver al Dashboard</a>
+            <h4 class="text-white my-0">Historial Nutricional</h4>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="container-box mx-auto">
+            <h2 class="text-center mb-4">Mis Registros Anteriores</h2>
+            
+            <div id="historyContainer">
+                <p class="text-muted text-center">Cargando historial de comidas...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const userId = localStorage.getItem('user_id');
+        
+        // 1. Verificar Autenticación
+        if (!userId) {
+            alert('Sesión expirada. Por favor, inicia sesión.');
+            window.location.href = 'login.html';
+        }
+
+        // 2. Función para cargar el historial
+        async function loadFoodHistory() {
+            const container = document.getElementById('historyContainer');
+            container.innerHTML = '<p class="text-muted text-center">Cargando...</p>';
+
+            try {
+                const response = await fetch(`http://localhost:5000/get-food-history/${userId}`); 
+                const data = await response.json();
+                
+                if (data.success && data.meals.length > 0) {
+                    let historyHTML = '<div class="accordion" id="foodAccordion">';
+                    
+                    // Agrupar comidas por fecha
+                    const mealsByDate = data.meals.reduce((acc, meal) => {
+                        const date = new Date(meal.fecha_registro).toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                        if (!acc[date]) {
+                            acc[date] = [];
+                        }
+                        acc[date].push(meal);
+                        return acc;
+                    }, {});
+
+                    let index = 0;
+                    for (const date in mealsByDate) {
+                        const dailyMeals = mealsByDate[date];
+                        const dailyTotal = dailyMeals.reduce((sum, meal) => sum + meal.calorias, 0);
+                        const collapseId = `collapse-${index}`;
+
+                        historyHTML += `
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="heading-${index}">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}" aria-expanded="false" aria-controls="${collapseId}">
+                                        📅 ${date} - Total: <span class="badge bg-success ms-2">${dailyTotal} Kcal</span>
+                                    </button>
+                                </h2>
+                                <div id="${collapseId}" class="accordion-collapse collapse" aria-labelledby="heading-${index}" data-bs-parent="#foodAccordion">
+                                    <div class="accordion-body">
+                                        <ul class="list-group list-group-flush">
+                                        ${dailyMeals.map(meal => `
+                                            <li class="list-group-item">
+                                                <strong>${meal.tipo.charAt(0).toUpperCase() + meal.tipo.slice(1)}</strong> (${meal.calorias} Kcal): ${meal.descripcion}
+                                                <small class="text-muted float-end">${new Date(meal.fecha_registro).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}</small>
+                                            </li>
+                                        `).join('')}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        index++;
+                    }
+
+                    historyHTML += '</div>';
+                    container.innerHTML = historyHTML;
+
+                } else {
+                    container.innerHTML = '<p class="text-warning text-center">⚠️ Aún no tienes registros históricos de comida.</p>';
+                }
+
+            } catch (error) {
+                console.error('Error al cargar el historial de comida:', error);
+                container.innerHTML = '<p class="text-danger text-center">❌ Error de conexión con el servidor. No se pudo cargar el historial.</p>';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadFoodHistory);
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

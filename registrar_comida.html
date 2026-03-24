@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Comida - UPA Fitness</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Estilos generales UPA Fitness */
+        body { 
+            background-color: #e9e9e9; /* Gris claro de fondo */
+            margin: 0;
+            padding-top: 56px; 
+            min-height: 100vh;
+        }
+
+        /* Navbar UPA Fitness (Verde Oscuro) */
+        .navbar {
+            background-color: #38624C !important; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            color: white !important;
+            font-weight: bold;
+        }
+        .btn-logout {
+            background-color: #e9e9e9; 
+            color: #38624C;
+            border: none;
+            padding: 5px 15px;
+            font-weight: bold;
+        }
+
+        /* Contenedor Principal Centrado */
+        .container-box { 
+            max-width: 600px; 
+            margin: 40px auto; 
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            background-color: white; 
+            text-align: left;
+        }
+
+        /* Título */
+        h2 {
+            color: #343a40;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        /* Estilos de Campos (Inputs/Selects/Textareas) */
+        .form-control, .form-select {
+            background-color: #d1d1d1; /* Gris de la maqueta */
+            border: 1px solid #ccc;
+            padding: 10px;
+            color: #343a40;
+            font-weight: 500;
+        }
+
+        /* Placeholder oscuro */
+        .form-control::placeholder {
+            color: #777;
+        }
+
+        /* Estilo del botón principal */
+        .btn-primary {
+            background-color: #38624C; /* Verde UPA Fitness */
+            border-color: #38624C;
+            font-weight: bold;
+            padding: 12px;
+            transition: background-color 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: #2c4d3b;
+            border-color: #2c4d3b;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="dashboard.html">
+                <img src="logo.png" alt="Logo" width="30" height="30" class="d-inline-block align-text-top rounded-circle me-2">
+                UPA Fitness Dashboard
+            </a>
+            <div class="ms-auto d-flex align-items-center">
+                <span class="text-white me-3" id="welcomeMessage">¡Hola, Usuario!</span>
+                <button class="btn btn-logout" onclick="logout()">CERRAR SESIÓN</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="container-box mx-auto">
+           
+            <h2 class="text-center">Registro Diario de Comida</h2>
+           
+            <form id="foodLogForm">
+                
+                <div class="mb-3">
+                    <label for="mealType" class="form-label">Tipo de Comida</label>
+                    <select class="form-select" id="mealType" required>
+                        <option value="">Selecciona una opción</option>
+                        <option value="desayuno">Desayuno 🥞</option>
+                        <option value="almuerzo">Almuerzo 🥪</option>
+                        <option value="cena">Cena 🍲</option>
+                        <option value="snack">Snack / Colación 🍎</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="foodDescription" class="form-label">Descripción de la Comida</label>
+                    <textarea class="form-control" id="foodDescription" rows="3"
+                        placeholder="Ej: 3 claras de huevo, 1 rebanada de pan integral, aguacate." required></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label for="calories" class="form-label">Calorías Estimadas</label>
+                    <input type="number" class="form-control" id="calories" min="1" placeholder="Ej: 350" required>
+                </div>
+
+                <div id="message" class="mb-3 text-center" style="display: none;"></div>
+                
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-save me-2"></i> Guardar Registro Nutricional
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const userId = localStorage.getItem('user_id');
+        const userName = localStorage.getItem('user_name');
+
+        // Función de Logout (para el navbar)
+        function logout() {
+            localStorage.removeItem('user_id');
+            localStorage.removeItem('user_name');
+            window.location.href = 'login.html';
+        }
+
+        // Mostrar mensaje de bienvenida al cargar
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!userId) {
+                alert('Sesión expirada. Por favor, inicia sesión.');
+                window.location.href = 'login.html';
+                return;
+            }
+            if (userName) {
+                document.getElementById('welcomeMessage').textContent = `¡Hola, ${userName}!`;
+            }
+        });
+
+        // 1. Manejo del Formulario (Lógica de comida.docx)
+        document.getElementById('foodLogForm').addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            const mealType = document.getElementById('mealType').value;
+            const description = document.getElementById('foodDescription').value;
+            const calories = document.getElementById('calories').value;
+            const messageDiv = document.getElementById('message');
+
+            messageDiv.style.display = 'none';
+
+            try {
+                const response = await fetch('http://localhost:5000/log-food', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        tipo: mealType,
+                        descripcion: description,
+                        calorias: parseInt(calories)
+                    })
+                });
+
+                const data = await response.json();
+
+                messageDiv.style.display = 'block';
+
+                if (data.success) {
+                    messageDiv.className = 'alert alert-success';
+                    messageDiv.textContent = ' ✅ Registro de comida guardado con éxito. ';
+                    // Limpiar el formulario y animar
+                    document.getElementById('foodLogForm').reset();
+                } else {
+                    messageDiv.className = 'alert alert-danger';
+                    messageDiv.textContent = data.message || 'Error al guardar el registro de comida.';
+                }
+
+            } catch (error) {
+                console.error('Error de red o servidor:', error);
+                messageDiv.style.display = 'block';
+                messageDiv.className = 'alert alert-danger';
+                messageDiv.textContent = 'Error de conexión con el servidor. Asegúrate que Node.js esté funcionando.';
+            }
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

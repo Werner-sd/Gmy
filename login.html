@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión UPA FITNESS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa; 
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-wrapper {
+            display: flex;
+            width: 800px;
+            max-width: 95%;
+            height: 500px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            /* Columna izquierda (Verde Oscuro) */
+            flex: 0 0 40%; 
+            background-color: #38624C; 
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+            position: relative; /* Clave para posicionar el copyright */
+        }
+
+        .sidebar img {
+            width: 150px; 
+            height: 150px;
+            border-radius: 50%;
+            margin-bottom: 20px;
+        }
+
+        .sidebar h2 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .sidebar p {
+            font-style: italic;
+            font-size: 1.1em;
+            margin-bottom: 80px; /* Espacio para que no choque con el copyright */
+        }
+        
+        /* 1. ARREGLO DEL COPYRIGHT */
+        .sidebar-footer {
+            position: absolute;
+            bottom: 10px;
+            width: 90%;
+            font-size: 0.7em;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .main-content {
+            /* Columna derecha (Verde Claro/Gris) */
+            flex: 1; 
+            background-color: #e9e9e9; /* Un gris claro para simular el tono de la imagen */
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* 2. ARREGLO DE LOS CAMPOS DE TEXTO */
+        .input-group-custom {
+            display: flex;
+            align-items: center;
+            border: 2px solid #ccc; /* Borde general */
+            border-radius: 5px;
+            background-color: white;
+            padding: 5px 0; /* Padding vertical para centrar contenido */
+        }
+        .input-group-custom img {
+            width: 40px; /* Tamaño del icono del camaleón */
+            height: 40px;
+            margin: 0 10px;
+        }
+        .input-group-custom input {
+            flex: 1; /* Ocupa el espacio restante */
+            border: none;
+            outline: none;
+            height: 35px;
+            padding: 0 10px;
+            font-size: 1em;
+        }
+        .input-group-custom input:focus {
+            box-shadow: none;
+        }
+        
+        .btn-green-dark {
+            background-color: #38624C;
+            border-color: #38624C;
+            color: white;
+            font-size: 1.1em;
+            padding: 10px;
+            width: 150px;
+            margin-top: 20px;
+            align-self: flex-end;
+        }
+        
+        .btn-green-dark:hover {
+            background-color: #2a4b39;
+            border-color: #2a4b39;
+            color: white;
+        }
+
+        .main-content h2 {
+            font-size: 1.8em;
+            margin-bottom: 30px;
+            text-align: right;
+            color: #38624C;
+        }
+        .form-label {
+            font-weight: bold;
+            color: #38624C;
+        }
+        .text-links {
+            text-align: right;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .login-wrapper {
+                flex-direction: column;
+                height: auto;
+                width: 90%;
+            }
+            .sidebar {
+                flex: 1 1 auto;
+                height: 200px;
+            }
+            .main-content {
+                padding: 20px;
+            }
+            .btn-green-dark {
+                align-self: center;
+                width: 100%;
+            }
+            .main-content h2 {
+                text-align: center;
+            }
+            .sidebar-footer {
+                position: static;
+                margin-top: 10px;
+                margin-bottom: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="sidebar">
+            <img src="logo.png" alt="Logo UPA Fitness">
+            
+            <h2 class="mb-2">UPA FITNESS</h2>
+            
+            <p>"Energía universitaria. <br> Resultados reales."</p>
+
+            <div class="sidebar-footer">
+                Copyright © UPA_FITNESS - Todos los derechos reservados
+            </div>
+        </div>
+
+        <div class="main-content">
+            <h2 class="mb-4">Iniciar Sesión UPA FITNESS</h2>
+            
+            <form id="loginForm" class="d-flex flex-column">
+                
+                <div class="mb-4">
+                    <label for="username" class="form-label">Correo Electrónico Institucional:</label>
+                    <div class="input-group-custom">
+                        <img src="barra.png" alt="Icono Camaleón">
+                        <input type="text" id="username" placeholder="Tu correo o nombre de usuario" required>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="password" class="form-label">Contraseña:</label>
+                    <div class="input-group-custom">
+                        <img src="barra.png" alt="Icono Camaleón">
+                        <input type="password" id="password" placeholder="Tu contraseña" required>
+                    </div>
+                </div>
+                
+                <div id="message" class="mb-3 text-center" style="display: none;"></div>
+
+                <button type="submit" class="btn btn-green-dark">ENTRAR</button>
+            </form>
+
+            <div class="text-links">
+                <p class="mb-1">
+                    ¿No tienes cuenta? <a href="register.html"><u>Regístrate aquí</u></a>
+                </p>
+                <p>
+                    <a href="recuperar_password.html"><u>¿Olvidaste tu contraseña?</u></a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const messageDiv = document.getElementById('message');
+
+            messageDiv.style.display = 'none';
+            
+            try {
+                const response = await fetch('http://localhost:5000/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                messageDiv.style.display = 'block';
+                
+                if (data.success) {
+                    messageDiv.className = 'alert alert-success';
+                    messageDiv.textContent = 'Login exitoso. Redireccionando...';
+                    
+                    localStorage.setItem('user_id', data.user_id);
+                    localStorage.setItem('user_name', data.user_name);
+                    
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1000);
+                    
+                } else {
+                    messageDiv.className = 'alert alert-danger';
+                    messageDiv.textContent = data.message;
+                }
+
+            } catch (error) {
+                console.error('Error de red o servidor:', error);
+                messageDiv.style.display = 'block';
+                messageDiv.className = 'alert alert-danger';
+                messageDiv.textContent = 'Error de conexión con el servidor. Asegúrate que Node.js esté funcionando.';
+            }
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial de Rutinas - UPA Fitness</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* Estilos generales para el fondo y el scroll */
+        body { 
+            background-color: #e9e9e9; /* Fondo gris claro */
+            margin: 0;
+            padding-top: 56px; /* Espacio para el navbar fijo */
+        }
+        
+        /* Estilos del Navbar (Encabezado superior) */
+        .navbar {
+            background-color: #38624C !important; /* Verde Oscuro */
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            color: white !important;
+            font-weight: bold;
+        }
+        .nav-link, .navbar .text-white {
+            color: white !important;
+        }
+        .btn-logout {
+            background-color: #e9e9e9; 
+            color: #38624C;
+            border: none;
+            padding: 5px 15px;
+            font-weight: bold;
+        }
+        .btn-logout:hover {
+            background-color: #ffffff;
+            color: #38624C;
+        }
+
+        /* Contenedor principal para centrar el contenido */
+        .history-container { 
+            max-width: 800px; 
+            margin: 30px auto; 
+            padding: 20px;
+            text-align: center;
+        }
+        
+        /* Estilo para el título principal */
+        h1 {
+            color: #38624C;
+            margin-bottom: 30px;
+        }
+
+        /* Botón de Generar Rutina (Estilo morado/azul) */
+        .btn-generate {
+            background-color: #6f42c1; /* Tono morado/azul de la maqueta */
+            border-color: #6f42c1;
+            color: white;
+            padding: 12px 25px;
+            font-size: 1.1em;
+            margin-bottom: 40px;
+        }
+        .btn-generate:hover {
+            background-color: #5b369c;
+            border-color: #5b369c;
+        }
+
+        /* Estilo para las tarjetas del historial */
+        .routine-item {
+            background-color: #fcfcfc; /* Fondo de la tarjeta */
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            text-align: left;
+        }
+
+        .routine-header {
+            padding: 15px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            color: #343a40;
+            user-select: none;
+        }
+
+        .routine-details {
+            padding: 15px;
+            border-top: 1px solid #eee;
+            display: none; /* Oculto por defecto */
+        }
+
+        .routine-details pre {
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 0.9em;
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px dashed #ccc;
+        }
+
+        .no-routines {
+            padding: 50px;
+            background-color: white;
+            border-radius: 8px;
+        }
+        
+        /* Estilo para el icono de flecha */
+        .arrow-icon {
+            transition: transform 0.3s ease;
+        }
+        .routine-item.open .arrow-icon {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="dashboard.html">
+                <img src="logo.png" alt="Logo" width="30" height="30" class="d-inline-block align-text-top rounded-circle me-2">
+                UPA Fitness Dashboard
+            </a>
+            <div class="ms-auto d-flex align-items-center">
+                <span class="text-white me-3" id="welcomeMessage">¡Hola, Usuario!</span>
+                <button class="btn btn-logout" onclick="logout()">CERRAR SESIÓN</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container history-container">
+        
+        <h1 class="text-center">Mis rutinas creadas</h1>
+        
+        <button class="btn btn-generate" onclick="window.location.href='create_routine.html'">
+            Generar nueva rutina
+        </button>
+
+        <div id="routinesList" class="mt-4">
+            <div class="no-routines" id="loadingMessage">Cargando historial de rutinas...</div>
+        </div>
+        
+    </div>
+
+    <script>
+        const userId = localStorage.getItem('user_id');
+        const userName = localStorage.getItem('user_name');
+        
+        // 1. Verificar Autenticación
+        if (!userId) {
+            alert('Sesión expirada. Por favor, inicia sesión.');
+            window.location.href = 'login.html';
+        }
+
+        document.getElementById('welcomeMessage').textContent = `¡Hola, ${userName}!`;
+
+        // 2. Función de Logout
+        function logout() {
+            localStorage.removeItem('user_id');
+            localStorage.removeItem('user_name');
+            window.location.href = 'login.html';
+        }
+
+        // 3. Función para formatear la fecha
+        function formatRoutineDate(dateString, isLatest) {
+            const date = new Date(dateString);
+            const options = {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            };
+            const formattedDate = date.toLocaleDateString('es-MX', options).replace(/a\. m\.|p\. m\./g, (match) => match.replace(/\./g, '').toLowerCase());
+            
+            let prefix = '🗓️ Rutina';
+            if (isLatest) {
+                 prefix = '⭐ Rutina (Última creada)';
+            }
+            return `${prefix} - Creada el ${formattedDate}`;
+        }
+        
+        // 4. Función para cargar las rutinas
+        async function loadRoutineHistory() {
+            const listDiv = document.getElementById('routinesList');
+            const loadingMessage = document.getElementById('loadingMessage');
+            
+            loadingMessage.textContent = 'Cargando historial de rutinas...';
+            
+            try {
+                // API para obtener todas las rutinas del usuario
+                const response = await fetch(`http://localhost:5000/get-all-routines/${userId}`);
+                const data = await response.json();
+
+                if (data.success && data.routines.length > 0) {
+                    listDiv.innerHTML = ''; // Limpiar el mensaje de carga
+                    
+                    data.routines.forEach((routine, index) => {
+                        const isLatest = index === 0;
+                        const headerText = formatRoutineDate(routine.fecha_creacion, isLatest);
+                        
+                        const routineHTML = `
+                            <div class="routine-item" data-bs-toggle="collapse" data-bs-target="#collapse-${routine.id}" aria-expanded="false" aria-controls="collapse-${routine.id}">
+                                <div class="routine-header" onclick="toggleDetails(this)">
+                                    <span>${headerText}</span>
+                                    <svg class="arrow-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </div>
+                                <div class="routine-details" id="collapse-${routine.id}">
+                                    <h6>Detalles de la Rutina:</h6>
+                                    <pre>${routine.rutina_json}</pre>
+                                </div>
+                            </div>
+                        `;
+                        listDiv.innerHTML += routineHTML;
+                    });
+                    
+                } else {
+                    listDiv.innerHTML = `
+                        <div class="no-routines alert alert-info">
+                            <h4 class="alert-heading">¡Aún no tienes rutinas!</h4>
+                            <p>Genera tu primera rutina personalizada usando el botón de arriba.</p>
+                        </div>
+                    `;
+                }
+
+            } catch (error) {
+                console.error('Error al cargar el historial:', error);
+                listDiv.innerHTML = `
+                    <div class="no-routines alert alert-danger">
+                        <h4>❌ Error de conexión</h4>
+                        <p>No se pudo conectar con el servidor para obtener el historial de rutinas.</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // 5. Función para manejar la expansión de los detalles
+        function toggleDetails(header) {
+            const parent = header.closest('.routine-item');
+            const details = parent.querySelector('.routine-details');
+            
+            if (details.style.display === 'block') {
+                details.style.display = 'none';
+                parent.classList.remove('open');
+            } else {
+                details.style.display = 'block';
+                parent.classList.add('open');
+            }
+        }
+
+        // 6. Iniciar carga de datos al cargar la página
+        document.addEventListener('DOMContentLoaded', loadRoutineHistory);
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
